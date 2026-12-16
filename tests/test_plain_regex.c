@@ -55,8 +55,8 @@ int main(void)
 {
     printf("== tests from the specification ==\n");
     expect_ok("05_planetary_go_.mp3",
-              "<d1>{2}<g1|_<l1><w>|><s:_>{0,1}.mp3",
-              "<d1><g1| $uc<l1><w>|>.mp3", "05 Planetary Go.mp3");
+              "<d1>{2}<g1|_<l1><w1>|><s:_>{0,1}.mp3",
+              "<d1><g1| $uc<l1><w1>|>.mp3", "05 Planetary Go.mp3");
     expect_ok("Shadowsocks-4.4.1.0(1).zip",
               "Shadowsocks-<d1><g1|.<d>|>(<n>).zip",
               "Shadowsocks-<d1><g1>{1}.zip", "Shadowsocks-4.4.zip");
@@ -113,7 +113,19 @@ int main(void)
     expect_ok("a1b22", "<g1|<l1><g2|<d1>|>|>", "<g2>{1,}", "122");
     expect_ok("x-y-z", "<|<l1>-|>{2}<l2>", "<l2>", "z");
     expect_status("1.2.3", "<d1><g1|.<d2>|>", "<g1>{3}", PRX_NO_MATCH);
-    expect_ok("ab", "<g1|<l>{2}|>{1}", "<g1| <l>|>", " ab");
+    expect_ok("ab", "<g1|<l1>{2}|>{1}", "<g1| <l1>|>", " ab");
+    /* a group body may omit classes and change the plain text */
+    expect_ok("a-1_b-2_", "<g1|<l1>-<d1>_|>", "<g1|<d1>|>", "12");
+    expect_ok("a1b22", "<g1|<l1><g2|<d1>|>|>", "<g1|<l1><g2|=<d1>|>;|>",
+              "a=1;b=2=2;");
+
+    printf("== <w> and <n> need at least one character ==\n");
+    expect_status("ab", "<l1><l2><w1>", "x", PRX_NO_MATCH);
+    expect_status("ab", "ab<n1>", "x", PRX_NO_MATCH);
+    expect_ok("ab", "<l1><w1>", "<w1>", "b");
+    expect_ok("x1", "<w1><n1>", "<n1><w1>", "1x");
+    expect_ok("x", "<w1>{0,}", "[<w1>]", "[x]");
+    expect_ok("", "<w1>{0,}<n1>{0,}", "[<w1><n1>]", "[]");
 
     printf("== functions ==\n");
     expect_ok("hello", "<w1>", "$uc<w1>", "HELLO");
@@ -168,6 +180,31 @@ int main(void)
     expect_status("x", "a\\", "a", PRX_SYNTAX_ERROR);
     expect_status("x", "a>", "a", PRX_SYNTAX_ERROR);
     expect_status("x", "<l1><w1><l2>", "<l1><w1><l2>", PRX_NO_MATCH);
+
+    printf("== replace pattern: identifiers and group bodies ==\n");
+    /* classes and groups without identifiers are not allowed */
+    expect_status("ab", "<g1|<l>|>", "<g1|<l>|>", PRX_SYNTAX_ERROR);
+    expect_status("ab", "<|<l1>|>", "<|<l1>|>", PRX_SYNTAX_ERROR);
+    expect_status("ab", "<|<l1>|>", "<g>", PRX_SYNTAX_ERROR);
+    /* a group body may only use the classes of that group */
+    expect_status("1.2", "<d1><g1|.<d2>|>", "<g1|<d1><d2>|>",
+                  PRX_SYNTAX_ERROR);
+    expect_status("a1", "<l1><g1|<d1>|><g2|<d2>|>", "<g1|<d2>|>",
+                  PRX_SYNTAX_ERROR);
+    expect_status("a1", "<g1|<l1>|><g2|<d1>|>", "<g1|<g2>|>",
+                  PRX_SYNTAX_ERROR);
+    /* also for nested groups: classes of the outer group are not visible */
+    expect_status("a1", "<g1|<l1><g2|<d1>|>|>", "<g1|<g2|<l1><d1>|>|>",
+                  PRX_SYNTAX_ERROR);
+    /* nor are classes of a nested group visible in the outer group body */
+    expect_status("a1", "<g1|<l1><g2|<d1>|>|>", "<g1|<l1><d1>|>",
+                  PRX_SYNTAX_ERROR);
+    /* nor may a nested group appear in the body of a different group */
+    expect_status("a1", "<g1|<l1><g2|<d1>|>|><g3|<l2>|>", "<g3|<g2>|>",
+                  PRX_SYNTAX_ERROR);
+    /* the same holds for the compact form in functions */
+    expect_status("1.2", "<d1><g1|.<d2>|>", "$uc<g1:<d1>>",
+                  PRX_SYNTAX_ERROR);
 
     printf("\n%d of %d tests passed\n", g_total - g_failed, g_total);
     return g_failed ? 1 : 0;

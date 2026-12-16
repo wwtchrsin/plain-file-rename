@@ -2,6 +2,7 @@
  * prx_parse.c - parser for search and replace patterns, plus resolution of
  * replace pattern references against the search pattern.
  */
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -201,6 +202,9 @@ static void set_default_quant(node *nd)
     switch (nd->kind) {
     case K_WORD:
     case K_NUMBER:
+        nd->qmin = 1; /* <w> = <l>{1,}, <n> = <d>{1,} */
+        nd->qmax = PRX_INF;
+        break;
     case K_ANY:
     case K_PRINTABLE:
         nd->qmin = 0;
@@ -708,23 +712,6 @@ static const node *find_by_id(const resolver *r, int kind, int id)
     return NULL;
 }
 
-/* The `index`-th class (or group) of `kind` without an identifier among the
- * direct children of the search group `ctx`. */
-static const node *find_anonymous(const node *ctx, int kind, int index)
-{
-    size_t i;
-    for (i = 0; i < ctx->children.n; i++) {
-        const node *nd = ctx->children.items[i];
-        if ((nd->type == N_CLASS || nd->type == N_GROUP) && nd->kind == kind &&
-            nd->id < 0) {
-            if (index == 0)
-                return nd;
-            index--;
-        }
-    }
-    return NULL;
-}
-
 static void format_ref(char *buf, const node *nd)
 {
     char *q = buf;
@@ -742,14 +729,16 @@ static void format_ref(char *buf, const node *nd)
     *q = 0;
 }
 
-static void resolve_list(resolver *r, nodelist *l, const node *ctx,
-                         int *counters);
+static void resolve_list(resolver *r, nodelist *l, const node *ctx);
 
-static void resolve_node(resolver *r, node *nd, const node *ctx,
-                         int *counters)
+/* Resolves a reference of the replace pattern to its search node.
+ * `ctx` is the search group whose body is being resolved (NULL at the top
+ * level): inside a group body only the classes and groups that are direct
+ * members of that search group may be referenced. */
+static void resolve_node(resolver *r, node *nd, const node *ctx)
 {
     parser *p = r->p;
-    char ref[16];
+    char ref[16], owner[16];
     const node *t;
     int i;
 
@@ -760,53 +749,50 @@ static void resolve_node(resolver *r, node *nd, const node *ctx,
         return;
     case N_FUNC:
         for (i = 0; i < nd->nargs; i++)
-            resolve_list(r, &nd->args[i], ctx, counters);
+            resolve_list(r, &nd->args[i], ctx);
         return;
     case N_CLASS:
     case N_GROUP:
         break;
     }
     format_ref(ref, nd);
-    if (nd->id >= 0) {
-        t = find_by_id(r, nd->kind, nd->id);
-        if (!t) {
-            fail(p, (size_t)nd->pos,
-                 "<%s> is not defined in the search pattern", ref);
-            return;
-        }
-    } else {
-        if (!ctx) {
-            fail(p, (size_t)nd->pos,
-                 "<%s> needs an identifier: the replace pattern may only "
-                 "refer to classes and groups of the search pattern by "
-                 "identifier",
-                 ref);
-            return;
-        }
-        t = find_anonymous(ctx, nd->kind, counters[nd->kind]++);
-        if (!t) {
-            fail(p, (size_t)nd->pos,
-                 "<%s> without identifier has no counterpart inside the "
-                 "corresponding search group",
-                 ref);
-            return;
-        }
+    if (nd->id < 0) {
+        fail(p, (size_t)nd->pos,
+             nd->type == N_GROUP
+                 ? "group <%s> needs an identifier: the replace pattern may "
+                   "only refer to groups of the search pattern by identifier"
+                 : "<%s> needs an identifier: the replace pattern may only "
+                   "refer to classes of the search pattern by identifier",
+             ref);
+        return;
+    }
+    t = find_by_id(r, nd->kind, nd->id);
+    if (!t) {
+        fail(p, (size_t)nd->pos, "<%s> is not defined in the search pattern",
+             ref);
+        return;
+    }
+    if (ctx && t->parent != ctx) {
+        char msg[80];
+        format_ref(owner, ctx);
+        snprintf(msg, sizeof(msg), "%s> inside group <%s", ref, owner);
+        fail(p, (size_t)nd->pos,
+             "<%s>: only classes and groups that belong to this group in the "
+             "search pattern may be used here",
+             msg);
+        return;
     }
     nd->target = t;
     nd->ref_index = r->next_ref++;
-    if (nd->type == N_GROUP && !nd->short_form) {
-        int inner[K_COUNT];
-        memset(inner, 0, sizeof(inner));
-        resolve_list(r, &nd->children, t, inner);
-    }
+    if (nd->type == N_GROUP && !nd->short_form)
+        resolve_list(r, &nd->children, t);
 }
 
-static void resolve_list(resolver *r, nodelist *l, const node *ctx,
-                         int *counters)
+static void resolve_list(resolver *r, nodelist *l, const node *ctx)
 {
     size_t i;
     for (i = 0; i < l->n && !r->p->failed; i++)
-        resolve_node(r, l->items[i], ctx, counters);
+        resolve_node(r, l->items[i], ctx);
 }
 
 /* ------------------------------------------------------------------------ */
@@ -870,13 +856,11 @@ prx_status prx_parse_program(prx_program *prog, const char *search,
              "unexpected '|>' outside of a group (use \\| or \\>)%s", NULL);
     if (!pr.failed) {
         resolver r;
-        int counters[K_COUNT];
-        memset(counters, 0, sizeof(counters));
         r.p = &pr;
         r.search_registry = &ps.registry;
         r.search_root = &prog->search;
         r.next_ref = 0;
-        resolve_list(&r, &prog->replace, NULL, counters);
+        resolve_list(&r, &prog->replace, NULL);
         prog->nrefs = r.next_ref;
     }
     if (pr.failed) {

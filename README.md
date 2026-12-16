@@ -55,9 +55,9 @@ The whole input string must match the search pattern.
 | Construct | Meaning | Default quantifiers |
 |---|---|---|
 | `<l#>` | one letter | `{1}` |
-| `<w#>` | letters (`<w>{n}` = `<l>{n}`) | `{0,}` |
+| `<w#>` | one or more letters (`<w>{n}` = `<l>{n}`) | `{1,}` |
 | `<d#>` | one digit | `{1}` |
-| `<n#>` | number (`<n>{n}` = `<d>{n}`) | `{0,}` |
+| `<n#>` | number, one or more digits (`<n>{n}` = `<d>{n}`) | `{1,}` |
 | `<a#>` | any characters | `{0,}` |
 | `<p#>` | printable characters | `{0,}` |
 | `<r#:SEQ>` | matches any single character from SEQ | `{1}` |
@@ -73,7 +73,11 @@ Quantifiers are neither strictly lazy nor greedy. Instead, the matcher looks for
 
 ### Replace pattern
 
-The replacement pattern uses the same syntax for defining classes and groups as the search pattern. However, you must specify a numeric identifier for each class or group to link it to the search pattern and, consequently, to a specific substring of the source string. A quantifier in the replacement pattern sets the number of times an element (class or group) is repeated in the output string. If no quantifier is given, the element is repeated as many times as it was in the input string. If you don't need to change the contents of a group, you can refer to it using the short form without a body: `<g#>`. To transform strings in the replacement pattern you can use built-in functions.
+The replacement pattern uses the same syntax for defining classes and groups as the search pattern. However, you must specify a numeric identifier for each class or group to link it to the search pattern and, consequently, to a specific substring of the source string. A quantifier in the replacement pattern sets the number of times an element (class or group) is repeated in the output string. If no quantifier is given, the element is repeated as many times as it was in the input string. If you don't need to change the contents of a group, you can refer to it using the short form without a body: `<g#>`.
+
+Inside the body of a group `<g#|...|>` in the replacement pattern you may only use the classes and groups that belong directly to the group with the same identifier in the search pattern. Some of them may be omitted and the plain text between them may be changed, but classes defined outside that group cannot be used there. The same applies to nested groups: the body of a nested group may only use that nested group's own classes, and a nested group may only appear in the body of the group that contains it in the search pattern. Quantifiers cannot be used inside a group body.
+
+To transform strings in the replacement pattern you can use built-in functions.
 
 
 ### Functions (replace pattern only)
