@@ -1,5 +1,5 @@
 /*
- * prx_cli.c - command line filter built on the plain-reg-ex library.
+ * prx_cli.c - command line filter built on the plain-regex library.
  *
  *   prx -i "search pattern" -o "replace pattern" < input.txt
  *
@@ -21,7 +21,7 @@ static void usage(const char *prog)
         "Usage: %s -i \"search pattern\" -o \"replace pattern\"\n"
         "\n"
         "Reads strings from standard input (one per line), transforms each\n"
-        "with the plain-reg-ex patterns and writes the result to standard\n"
+        "with the plain-regex patterns and writes the result to standard\n"
         "output.\n"
         "\n"
         "Options:\n"

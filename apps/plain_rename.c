@@ -1,5 +1,5 @@
 /*
- * plain_rename.c - interactive mass file renamer built on plain-reg-ex.
+ * plain_rename.c - interactive mass file renamer built on plain-regex.
  *
  * The program asks for a folder, a search pattern and a replace pattern,
  * shows the planned renames as "[old name] -> [new name]" and renames the
@@ -283,7 +283,7 @@ static char *ask_folder(void)
 {
     for (;;) {
         char *dir = prompt("Folder (leave empty for the current working "
-                           "directory): ");
+                           "directory):\n");
         if (!dir)
             return NULL;
         trim_path(dir);
@@ -314,7 +314,7 @@ static prx_program *ask_patterns(void)
         prx_error err;
         char *search, *replace;
 
-        search = prompt("Search pattern (source file name): ");
+        search = prompt("Search pattern (source file name):\n");
         if (!search)
             return NULL;
         if (search[0] == 0) {
@@ -322,7 +322,7 @@ static prx_program *ask_patterns(void)
             plat_printf("The search pattern must not be empty.\n");
             continue;
         }
-        replace = prompt("Replace pattern (new file name):    ");
+        replace = prompt("\nReplace pattern (new file name):\n");
         if (!replace) {
             free(search);
             return NULL;
@@ -342,18 +342,29 @@ static prx_program *ask_patterns(void)
 static void print_help(void)
 {
     plat_printf(
-        "plain-rename - mass file renaming with plain-reg-ex patterns\n"
+        "plain-rename - mass file renaming\n"
+        "You need to specify search and replace patterns,\n"
+        "link them by using identifiers\n"
         "\n"
-        "Classes: <l#> letter, <w#> letters, <d#> digit, <n#> number,\n"
-        "         <a#> any characters, <p#> printable characters,\n"
-        "         <r#:abc> one of the characters, <s#:abc> the string.\n"
-        "Repeats: {n}, {min,max}, {min,}   Groups: <|...|>, <g#|...|>\n"
-        "Replace: refer to classes/groups by identifier, <g#> repeats a\n"
-        "         group as is. Functions: $uc<> $lc<> $ar<s,len,ch>\n"
-        "         $al<s,len,ch> $map<s,from,to> $add<s,number>\n"
-        "Escape special characters with \\ : \\< \\> \\{ \\} \\$\n"
-        "Example: \"<l1><l2>.mp3\" -> \"<l2><l1>.mp3\" renames ab.mp3 to "
-        "ba.mp3\n\n");
+        "Pattern syntax:\n"
+        "Classes:   <l#> letter, <w#> letters, <d#> digit, <n#> number,\n"
+        "           <a#> any characters, <p#> printable characters,\n"
+        "           <r#:abc> one of the characters, <s#:abc> the string.\n"
+        "           # here is an identifier\n"
+        "Repeats:   {n}, {min,max}, {min,}   Groups: <|...|>, <g#|...|>\n"
+        "Replace:   refer to classes/groups by identifier\n"
+        "Functions: $uc<STR>: convert STR to uppercase\n"
+        "           $lc<STR>: convert STR to lowercase\n"
+        "           $ar<STR, LEN, PLACEHOLDER>: align STR to the right\n"
+        "           $al<STR, LEN, PLACEHOLDER>: align STR to the left\n"
+        "           $map<STR, FROM, TO>: replace FROM characters with TO\n"
+        "           $add<STR, NUM>: add NUM to the number in STR\n"
+        "\n"
+        "Example:\n"
+        "Input: 02_na_na_na.mp3\n"
+        "Search pattern: <n1><g1|_<l1><w1>|>.mp3\n"
+        "Replace pattern: <n1>.<g1| $uc<l1><w1>|>.mp3\n"
+        "Result: 02. Na Na Na.mp3\n\n");
 }
 
 int main(void)

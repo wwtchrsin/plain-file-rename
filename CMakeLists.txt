@@ -4,7 +4,7 @@ project(plain_file_rename C)
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
-option(PRX_BUILD_SHARED "Build plain-reg-ex as a shared library" OFF)
+option(PRX_BUILD_SHARED "Build plain-regex as a shared library" OFF)
 
 if(MSVC)
   add_compile_options(/W4 /utf-8)

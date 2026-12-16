@@ -1,5 +1,5 @@
 /*
- * test_plain_regex.c - tests for the plain-reg-ex library.
+ * test_plain_regex.c - tests for the plain-regex library.
  */
 #include <stdio.h>
 #include <string.h>

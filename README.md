@@ -1,6 +1,6 @@
 # plain-file-rename
 
-Mass file renaming with **plain-reg-ex** patterns, written in C99 for Windows and Linux.
+Mass file renaming with **plain-regex** patterns, written in C99 for Windows and Linux.
 
 | Component | Files | Description |
 |---|---|---|
@@ -45,7 +45,7 @@ the whole base name. Renames that would overwrite an existing file, or that map 
 to the same name, are listed as skipped. Renaming happens in two phases (through temporary
 names), so swaps such as `a -> b, b -> a` work.
 
-## The plain-reg-ex language
+## The plain-regex language
 
 ### Search pattern
 

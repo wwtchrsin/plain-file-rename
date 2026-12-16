@@ -1,7 +1,7 @@
 /*
- * plain_regex.h - public API of the plain-reg-ex library.
+ * plain_regex.h - public API of the plain-regex library.
  *
- * plain-reg-ex transforms a string with a pair of patterns:
+ * plain-regex transforms a string with a pair of patterns:
  *   - a search pattern, which the whole input string must match;
  *   - a replace pattern, which describes the output string and refers to the
  *     values captured by the search pattern through class/group identifiers.
