@@ -98,7 +98,15 @@ int main(void)
     expect_status("1.2.3", "<d1><g1|.<d1>|>", "<g1>", PRX_SYNTAX_ERROR);
     expect_ok("1.2.3", "<d1><g1|.<d2>|>", "<d1><g1|-<d2>|>", "1-2-3");
     expect_ok("1.2.3", "<d1><g1|.<d2>|>", "<d2>", "23");
-    expect_ok("1.2.3", "<d1><g1|.<d2>|>", "<g1>{1}<g1>{1}", ".2.3");
+    /* every reference has its own counter of used values */
+    expect_ok("1.2.3", "<d1><g1|.<d2>|>", "<g1>{1}<g1>{1}", ".2.2");
+    expect_ok("1.2.3", "<d1><g1|.<d2>|>", "<g1>{1}<g1>{2}<g1>", ".2.2.3.2.3");
+    expect_ok("05", "<d1>{2}", "<d1>{1}-<d1>{1}", "0-0");
+    expect_ok("05", "<d1>{2}", "<d1>{1}-<d1>{2}-<d1>", "0-05-05");
+    expect_ok("abc", "<w1>", "$uc<w1{1}><w1>{2}", "Aab");
+    expect_status("05", "<d1>{2}", "<d1>{1}<d1>{3}", PRX_NO_MATCH);
+    /* counters restart in every repetition of a group */
+    expect_ok("a12b34", "<g1|<l1><d1>{2}|>", "<g1|<l1>:<d1>|>", "a:12b:34");
     expect_ok("ab12cd34", "<g1|<w1><n1>|>{2}", "<g1|<n1><w1>|>", "12ab34cd");
     expect_ok("a1b22c333", "<g1|<l1><g2|<d1>|>|>",
               "<g1|<l1>:<g2>|>", "a:1b:22c:333");

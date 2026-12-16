@@ -21,9 +21,10 @@ typedef struct itemvec {
     int oom;
 } itemvec;
 
-/* How many values of each referenced class/group have been consumed by
- * quantified references in the current part of the output. A new table is
- * used for the top level and for every evaluated group repetition. */
+/* How many values each quantified reference (each occurrence in the replace
+ * pattern, keyed by its node) has consumed. A new table is used for the top
+ * level and for every evaluated group repetition, so counters restart in
+ * each repetition and are never shared between two occurrences. */
 typedef struct cursor_table {
     const node **keys;
     int *used;
@@ -218,21 +219,18 @@ static int eval_ref(ectx *e, const node *nd, const scope *sc,
     }
     count = items.n;
     if (nd->has_quant) {
-        int *used = cursor_get(ct, nd->target);
+        /* every reference in the replace pattern has its own counter, so
+         * two references to the same class both start at its first value */
+        int *used = cursor_get(ct, nd);
         long avail = (long)items.n - *used;
         long take;
         if (avail < nd->qmin) {
             ref_name(name, nd);
             free(items.v);
-            if (*used == 0)
-                return eval_fail(e,
-                                 "<%s> has %ld value(s), but at least %ld "
-                                 "are required",
-                                 name, (long)items.n, (long)nd->qmin);
             return eval_fail(e,
-                             "<%s> has %ld unused value(s) left, but at "
-                             "least %ld are required",
-                             name, avail, (long)nd->qmin);
+                             "<%s> has %ld value(s), but at least %ld are "
+                             "required",
+                             name, (long)items.n, (long)nd->qmin);
         }
         take = (nd->qmax == PRX_INF || avail < nd->qmax) ? avail : nd->qmax;
         first = (size_t)*used;

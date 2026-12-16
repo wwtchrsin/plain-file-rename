@@ -84,11 +84,11 @@ Classes and groups refer to the values captured by the search pattern by identif
 The same identifier may be used several times.
 
 * Without `{...}`, a reference outputs all of its values, i.e. the text it matched.
-* With `{min,max}`, it outputs the next `min..max` values. Values are counted per
-  character (per copy of STR for `<s>`, per repetition for groups). Consecutive quantified
-  references to the same class continue where the previous one stopped: with `d1 = "05"`,
-  `<d1>{1}-<d1>{1}` gives `0-5`. If fewer than `min` unused values are left, the patterns
-  do not apply to the input.
+* With `{min,max}`, it outputs at most `max` (and at least `min`) first values. Values are
+  counted per character (per copy of STR for `<s>`, per repetition for groups). Every
+  occurrence of a reference has its own counter: with `d1 = "05"`, `<d1>{1}-<d1>{1}` gives
+  `0-0`. If the class has fewer than `min` values, the patterns do not apply to the input.
+  Inside a group the counters restart in every repetition of the group.
 * `<g#|...|>` repeats the content for each repetition of the group; inside it, references
   refer to the values of that repetition. Repetition counts cannot be changed inside a group.
   Classes without identifier are allowed only inside a group: the n-th `<w>` without
