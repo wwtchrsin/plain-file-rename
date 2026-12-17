@@ -82,7 +82,7 @@ typedef enum node_type {
     N_LITERAL, /* plain text                                   */
     N_CLASS,   /* <l#> <w#> <n#> <d#> <a#> <p#> <r#:..> <s#:..> */
     N_GROUP,   /* <|..|> <g#|..|> and, in a replace pattern, <g#> */
-    N_FUNC     /* $name<arg, ...> (replace pattern only)        */
+    N_FUNC     /* @name<arg, ...> (replace pattern only)        */
 } node_type;
 
 typedef enum class_kind {

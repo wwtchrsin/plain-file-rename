@@ -65,7 +65,7 @@ The whole input string must match the search pattern.
 | `<g#\|...\|>` | groups elements so that you can apply quantifier to the whole group, groups can be nested | `{0,}` |
 | `<\|...\|>` | group, short form, allowed only in the search pattern | `{0,}` |
 
-`#` is an optional identifier `0..32767`. Each class letter (and `g` for groups) has its own  namespace, so `<l1>` and `<w1>` can coexist, but `<l1>` cannot appear twice in the search pattern. You can also use plain text in pattens, but you cannot apply a quantifier to it. If the text contains special characters (`<`, `>`, `{`, `}`, `$`, `\`, `,`) you must escape them with a backslash (`\`) 
+`#` is an optional identifier `0..32767`. Each class letter (and `g` for groups) has its own  namespace, so `<l1>` and `<w1>` can coexist, but `<l1>` cannot appear twice in the search pattern. You can also use plain text in pattens, but you cannot apply a quantifier to it. If the text contains special characters (`<`, `>`, `{`, `}`, `@`, `\`, `,`) you must escape them with a backslash (`\`) 
 
 Quantifiers follow a class or group directly: `{n}`, `{min,max}`. If the `max` value is omitted (`{min,}`) that means up to Infinity.
 
@@ -84,18 +84,18 @@ To transform strings in the replacement pattern you can use built-in functions.
 
 | Function | Result |
 |---|---|
-| `$uc<str>` | upper case |
-| `$lc<str>` | lower case |
-| `$ar<str, len, ch>` | right-aligned in `len` characters: padded with `ch` on the left, or cut from the left |
-| `$al<str, len, ch>` | left-aligned in `len` characters: padded with `ch` on the right, or cut from the right |
-| `$map<str, symbols, replacement>` | every character `symbols[i]` replaced by `replacement[i]` |
-| `$add<str, val>` | adds the integer `val` (may be negative) to the first number in `str`; leading zeros keep their width (`007` + 1 = `008`); no number in `str` means no match |
+| `@uc<str>` | upper case |
+| `@lc<str>` | lower case |
+| `@ar<str, len, ch>` | right-aligned in `len` characters: padded with `ch` on the left, or cut from the left |
+| `@al<str, len, ch>` | left-aligned in `len` characters: padded with `ch` on the right, or cut from the right |
+| `@map<str, symbols, replacement>` | every character `symbols[i]` replaced by `replacement[i]` |
+| `@add<str, val>` | adds the integer `val` (may be negative) to the first number in `str`; leading zeros keep their width (`007` + 1 = `008`); no number in `str` means no match |
 
 Spaces around arguments are ignored (`\ ` is a literal space).
 The first argument has a compact form, for example: 
-* `$uc<w1>` = `$uc<<w1>>`
-* `$ar<n1, 5, *>` = `$ar<<n1>, 5, *>`
-* `$uc<g1:_<w1>>` = `$uc<<g1|_<w1>|>>`
+* `@uc<w1>` = `@uc<<w1>>`
+* `@ar<n1, 5, *>` = `@ar<<n1>, 5, *>`
+* `@uc<g1:_<w1>>` = `@uc<<g1|_<w1>|>>`
 
 ### Examples
 
@@ -103,7 +103,7 @@ The first argument has a compact form, for example:
 | --- | --- |
 | Input | `02_na_na_na.mp3` |
 | Search | `<n1><g1\|_<l1><w1>\|>.mp3` |
-| Replace | `<n1>.<g1\| $uc<l1><w1>\|>.mp3` |
+| Replace | `<n1>.<g1\| @uc<l1><w1>\|>.mp3` |
 | Output | `02. Na Na Na.mp3` |
 
 | | Value |

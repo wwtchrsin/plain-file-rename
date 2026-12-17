@@ -56,18 +56,18 @@ int main(void)
     printf("== tests from the specification ==\n");
     expect_ok("05_planetary_go_.mp3",
               "<d1>{2}<g1|_<l1><w1>|><s:_>{0,1}.mp3",
-              "<d1><g1| $uc<l1><w1>|>.mp3", "05 Planetary Go.mp3");
+              "<d1><g1| @uc<l1><w1>|>.mp3", "05 Planetary Go.mp3");
     expect_ok("Shadowsocks-4.4.1.0(1).zip",
               "Shadowsocks-<d1><g1|.<d>|>(<n>).zip",
               "Shadowsocks-<d1><g1>{1}.zip", "Shadowsocks-4.4.zip");
     /* Test 3 exactly as given: the literal '_' of the replace pattern is
      * copied to the output. */
     expect_ok("foobar2000-x64_v2.24.3.exe", "<w1><n1>-<w2><n2>_<a>.exe",
-              "$uc<w1><n1>_$map<w2, xyz, XYZ><n2>.exe",
+              "@uc<w1><n1>_@map<w2, xyz, XYZ><n2>.exe",
               "FOOBAR2000_X64.exe");
     /* Test 3 with '-' in the replace pattern gives the expected output. */
     expect_ok("foobar2000-x64_v2.24.3.exe", "<w1><n1>-<w2><n2>_<a>.exe",
-              "$uc<w1><n1>-$map<w2, xyz, XYZ><n2>.exe",
+              "@uc<w1><n1>-@map<w2, xyz, XYZ><n2>.exe",
               "FOOBAR2000-X64.exe");
 
     printf("== example from the description ==\n");
@@ -103,7 +103,7 @@ int main(void)
     expect_ok("1.2.3", "<d1><g1|.<d2>|>", "<g1>{1}<g1>{2}<g1>", ".2.2.3.2.3");
     expect_ok("05", "<d1>{2}", "<d1>{1}-<d1>{1}", "0-0");
     expect_ok("05", "<d1>{2}", "<d1>{1}-<d1>{2}-<d1>", "0-05-05");
-    expect_ok("abc", "<w1>", "$uc<w1{1}><w1>{2}", "Aab");
+    expect_ok("abc", "<w1>", "@uc<w1{1}><w1>{2}", "Aab");
     expect_status("05", "<d1>{2}", "<d1>{1}<d1>{3}", PRX_NO_MATCH);
     /* counters restart in every repetition of a group */
     expect_ok("a12b34", "<g1|<l1><d1>{2}|>", "<g1|<l1>:<d1>|>", "a:12b:34");
@@ -128,38 +128,45 @@ int main(void)
     expect_ok("", "<w1>{0,}<n1>{0,}", "[<w1><n1>]", "[]");
 
     printf("== functions ==\n");
-    expect_ok("hello", "<w1>", "$uc<w1>", "HELLO");
-    expect_ok("HeLLo", "<w1>", "$lc<<w1>>", "hello");
-    expect_ok("7.mp3", "<n1>.mp3", "$ar<n1, 3, 0>.mp3", "007.mp3");
-    expect_ok("12345.mp3", "<n1>.mp3", "$ar<n1, 3, 0>.mp3", "345.mp3");
-    expect_ok("ab", "<w1>", "[$al<w1, 4, .>]", "[ab..]");
-    expect_ok("abcdef", "<w1>", "[$al<w1, 4, .>]", "[abcd]");
-    expect_ok("ab", "<w1>", "[$ar<w1, 4, \\ >]", "[  ab]");
-    expect_ok("a_b c", "<a1>", "$map<a1, _\\ , -_>", "a-b_c");
-    expect_ok("file9.txt", "file<n1>.txt", "file$add<n1, 1>.txt",
+    expect_ok("hello", "<w1>", "@uc<w1>", "HELLO");
+    expect_ok("HeLLo", "<w1>", "@lc<<w1>>", "hello");
+    expect_ok("7.mp3", "<n1>.mp3", "@ar<n1, 3, 0>.mp3", "007.mp3");
+    expect_ok("12345.mp3", "<n1>.mp3", "@ar<n1, 3, 0>.mp3", "345.mp3");
+    expect_ok("ab", "<w1>", "[@al<w1, 4, .>]", "[ab..]");
+    expect_ok("abcdef", "<w1>", "[@al<w1, 4, .>]", "[abcd]");
+    expect_ok("ab", "<w1>", "[@ar<w1, 4, \\ >]", "[  ab]");
+    expect_ok("a_b c", "<a1>", "@map<a1, _\\ , -_>", "a-b_c");
+    expect_ok("file9.txt", "file<n1>.txt", "file@add<n1, 1>.txt",
               "file10.txt");
-    expect_ok("file09.txt", "file<n1>.txt", "file$add<n1, 1>.txt",
+    expect_ok("file09.txt", "file<n1>.txt", "file@add<n1, 1>.txt",
               "file10.txt");
-    expect_ok("file007.txt", "file<n1>.txt", "file$add<n1, -2>.txt",
+    expect_ok("file007.txt", "file<n1>.txt", "file@add<n1, -2>.txt",
               "file005.txt");
-    expect_ok("ep 05", "<a1>", "$add<a1, +10>", "ep 15");
-    expect_status("abc", "<w1>", "$add<w1, 1>", PRX_NO_MATCH);
-    expect_status("1", "<n1>", "$add<n1, x>", PRX_NO_MATCH);
+    expect_ok("ep 05", "<a1>", "@add<a1, +10>", "ep 15");
+    expect_status("abc", "<w1>", "@add<w1, 1>", PRX_NO_MATCH);
+    expect_status("1", "<n1>", "@add<n1, x>", PRX_NO_MATCH);
     expect_ok("the_song_name", "<w1><g1|_<l1><w2>|>",
-              "$uc<w1>$uc<g1: <l1><w2>>", "THE SONG NAME");
+              "@uc<w1>@uc<g1: <l1><w2>>", "THE SONG NAME");
     expect_ok("the_song_name", "<w1><g1|_<l1><w2>|>",
-              "<w1><g1| $uc<l1><w2>|>", "the Song Name");
-    expect_ok("ab", "<w1>", "$uc<$lc<w1>X>", "ABX");
-    expect_ok("abc", "<w1>", "$ar<$uc<w1>, 5, *>", "**ABC");
+              "<w1><g1| @uc<l1><w2>|>", "the Song Name");
+    expect_ok("ab", "<w1>", "@uc<@lc<w1>X>", "ABX");
+    expect_ok("abc", "<w1>", "@ar<@uc<w1>, 5, *>", "**ABC");
 
     printf("== escaping ==\n");
-    expect_ok("a<b>{c}$", "a\\<<l1>\\>\\{<l2>\\}\\$", "\\<<l2><l1>\\>\\$",
-              "<cb>$");
+    expect_ok("a<b>{c}@", "a\\<<l1>\\>\\{<l2>\\}\\@", "\\<<l2><l1>\\>\\@",
+              "<cb>@");
+    /* '$' is not special: no escaping needed in either pattern */
+    expect_ok("$5.txt", "$<d1>.txt", "<d1>$.txt", "5$.txt");
+    expect_ok("ab", "<w1>", "$uc<w1>", "$ucab");
+    expect_ok("me@host", "me\\@<w1>", "<w1>\\@me", "host@me");
+    /* an unescaped '@' starts a function */
+    expect_status("a@b", "a@b", "x", PRX_SYNTAX_ERROR);
+    expect_status("ab", "<w1>", "<w1>@b", PRX_SYNTAX_ERROR);
     expect_ok("a,b", "<l1>,<l2>", "<l2>,<l1>", "b,a");
 
     printf("== unicode ==\n");
     expect_ok("\xd0\xbf\xd1\x80\xd0\xb8\xd0\xb2\xd0\xb5\xd1\x82_1.txt",
-              "<w1>_<n1>.txt", "$uc<w1> <n1>.txt",
+              "<w1>_<n1>.txt", "@uc<w1> <n1>.txt",
               "\xd0\x9f\xd0\xa0\xd0\x98\xd0\x92\xd0\x95\xd0\xa2 1.txt");
 
     printf("== syntax errors ==\n");
@@ -171,9 +178,9 @@ int main(void)
     expect_status("x", "<l1>{2,1}", "a", PRX_SYNTAX_ERROR);
     expect_status("x", "a{2}", "a", PRX_SYNTAX_ERROR);
     expect_status("x", "<g1|<l1>", "a", PRX_SYNTAX_ERROR);
-    expect_status("x", "<l1>", "$foo<l1>", PRX_SYNTAX_ERROR);
-    expect_status("x", "<l1>", "$uc<l1, 2>", PRX_SYNTAX_ERROR);
-    expect_status("x", "$uc<l1>", "a", PRX_SYNTAX_ERROR);
+    expect_status("x", "<l1>", "@foo<l1>", PRX_SYNTAX_ERROR);
+    expect_status("x", "<l1>", "@uc<l1, 2>", PRX_SYNTAX_ERROR);
+    expect_status("x", "@uc<l1>", "a", PRX_SYNTAX_ERROR);
     expect_status("x", "<l40000>", "a", PRX_SYNTAX_ERROR);
     expect_status("x", "<s1:>", "a", PRX_SYNTAX_ERROR);
     expect_status("x", "<g1|<l1>|>", "<g1|<l1>{1}|>", PRX_SYNTAX_ERROR);
@@ -203,7 +210,7 @@ int main(void)
     expect_status("a1", "<g1|<l1><g2|<d1>|>|><g3|<l2>|>", "<g3|<g2>|>",
                   PRX_SYNTAX_ERROR);
     /* the same holds for the compact form in functions */
-    expect_status("1.2", "<d1><g1|.<d2>|>", "$uc<g1:<d1>>",
+    expect_status("1.2", "<d1><g1|.<d2>|>", "@uc<g1:<d1>>",
                   PRX_SYNTAX_ERROR);
 
     printf("\n%d of %d tests passed\n", g_total - g_failed, g_total);

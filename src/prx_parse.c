@@ -536,7 +536,7 @@ static node *parse_func(parser *p)
     nodelist args[8];
     int nargs = 0;
 
-    p->i++; /* '$' */
+    p->i++; /* '@' */
     while (!at_end(p) && p->s[p->i] < 0x80 &&
            ((p->s[p->i] >= 'a' && p->s[p->i] <= 'z') ||
             (p->s[p->i] >= 'A' && p->s[p->i] <= 'Z'))) {
@@ -550,14 +550,14 @@ static node *parse_func(parser *p)
             f = (int)k;
     if (f < 0) {
         fail(p, start,
-             nlen ? "unknown function '$%s' (use \\$ for a literal '$')"
-                  : "expected a function name after '$'%s (use \\$ for a "
-                    "literal '$')",
+             nlen ? "unknown function '@%s' (use \\@ for a literal '@')"
+                  : "expected a function name after '@'%s (use \\@ for a "
+                    "literal '@')",
              name);
         return NULL;
     }
     if (peek(p, 0) != '<') {
-        fail(p, p->i, "expected '<' after function name '$%s'", name);
+        fail(p, p->i, "expected '<' after function name '@%s'", name);
         return NULL;
     }
     p->i++;
@@ -565,7 +565,7 @@ static node *parse_func(parser *p)
     for (;;) {
         node *compact = NULL;
         if (nargs == (int)(sizeof(args) / sizeof(args[0]))) {
-            fail(p, p->i, "too many arguments for '$%s'", name);
+            fail(p, p->i, "too many arguments for '@%s'", name);
             return NULL;
         }
         skip_spaces(p);
@@ -590,16 +590,16 @@ static node *parse_func(parser *p)
             p->i++;
             break;
         }
-        fail(p, start, "function '$%s' is not closed with '>'", name);
+        fail(p, start, "function '@%s' is not closed with '>'", name);
         return NULL;
     }
     if (nargs != funcs[f].nargs) {
         fail(p, start,
              funcs[f].nargs == 1
-                 ? "function '$%s' takes exactly 1 argument"
+                 ? "function '@%s' takes exactly 1 argument"
                  : (funcs[f].nargs == 2
-                        ? "function '$%s' takes exactly 2 arguments"
-                        : "function '$%s' takes exactly 3 arguments"),
+                        ? "function '@%s' takes exactly 2 arguments"
+                        : "function '@%s' takes exactly 3 arguments"),
              name);
         return NULL;
     }
@@ -639,11 +639,11 @@ static void parse_seq(parser *p, nodelist *out, int term)
         case '<':
             list_push(p, out, parse_angle(p));
             break;
-        case '$':
+        case '@':
             if (p->mode == MODE_SEARCH) {
                 fail(p, pos,
                      "functions are not allowed in the search pattern (use "
-                     "\\$ for a literal '$')%s",
+                     "\\@ for a literal '@')%s",
                      NULL);
                 return;
             }

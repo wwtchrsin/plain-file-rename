@@ -285,12 +285,12 @@ static long parse_length(const cpbuf *b)
 static const char *func_name(int kind)
 {
     switch (kind) {
-    case F_UC: return "$uc";
-    case F_LC: return "$lc";
-    case F_AR: return "$ar";
-    case F_AL: return "$al";
-    case F_MAP: return "$map";
-    default: return "$add";
+    case F_UC: return "@uc";
+    case F_LC: return "@lc";
+    case F_AR: return "@ar";
+    case F_AL: return "@al";
+    case F_MAP: return "@map";
+    default: return "@add";
     }
 }
 
@@ -341,13 +341,13 @@ static int eval_add(ectx *e, cpbuf *a, cpbuf *out)
         i++;
     if (i == str->len) {
         short_text(txt, sizeof(txt), str->data, str->len);
-        return eval_fail(e, "$add: '%s' does not contain a number", txt);
+        return eval_fail(e, "@add: '%s' does not contain a number", txt);
     }
     j = i;
     while (j < str->len && prx_is_digit(str->data[j]))
         j++;
     if (j - i > 18)
-        return eval_fail(e, "$add: the number is too large");
+        return eval_fail(e, "@add: the number is too large");
     for (k = i; k < j; k++)
         value = value * 10 + (long long)(str->data[k] - '0');
     negative = i == 1 && str->data[0] == '-';
@@ -391,7 +391,7 @@ static int eval_add(ectx *e, cpbuf *a, cpbuf *out)
 
 bad_delta:
     short_text(txt, sizeof(txt), a[1].data, a[1].len);
-    return eval_fail(e, "$add: '%s' is not an integer", txt);
+    return eval_fail(e, "@add: '%s' is not an integer", txt);
 }
 
 static int eval_func(ectx *e, const node *nd, const scope *sc,
@@ -424,7 +424,7 @@ static int eval_func(ectx *e, const node *nd, const scope *sc,
         case F_MAP:
             if (a[2].len < a[1].len) {
                 ok = eval_fail(e,
-                               "$map: the replacement (%ld characters) is "
+                               "@map: the replacement (%ld characters) is "
                                "shorter than the symbol list (%ld)",
                                (long)a[2].len, (long)a[1].len);
                 break;
