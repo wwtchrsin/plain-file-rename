@@ -65,19 +65,15 @@ The whole input string must match the search pattern.
 | `<g#\|...\|>` | groups elements so that you can apply quantifier to the whole group, groups can be nested | `{0,}` |
 | `<\|...\|>` | group, short form, allowed only in the search pattern | `{0,}` |
 
-`#` is an optional identifier `0..32767`. Each class letter (and `g` for groups) has its own  namespace, so `<l1>` and `<w1>` can coexist, but `<l1>` cannot appear twice in the search pattern. You can also use plain text in pattens, but you cannot apply a quantifier to it. If the text contains special characters (`<`, `>`, `{`, `}`, `@`, `\`, `,`) you must escape them with a backslash (`\`) 
+`#` is an optional identifier `0..32767`. Each character class or group has its own  namespace, so `<l1>` and `<w1>` can coexist, but `<l1>` cannot appear twice in the search pattern. You can also use plain text in pattens, but you cannot apply a quantifier to it. If the text contains special characters (`<`, `>`, `{`, `}`, `@`, `\`, `,`) you must escape them with a backslash (`\`) 
 
-Quantifiers follow a class or group directly: `{n}`, `{min,max}`. If the `max` value is omitted (`{min,}`) that means up to Infinity.
+Quantifiers (constructs setting the number of repetitions) follow a class or group directly, you can specify an exact number or a range: `{n}`, `{min,max}`. If the `max` value is omitted (`{min,}`) that means there's no upper limit on repetitions.
 
 Quantifiers are neither strictly lazy nor greedy. Instead, the matcher looks for a way of consuming characters that allows the search pattern to match. If the pattern can match in more than one way, the match in which the leftmost distinctive quantifier consumes the most characters is chosen.
 
 ### Replace pattern
 
-The replacement pattern uses the same syntax for defining classes and groups as the search pattern. However, you must specify a numeric identifier for each class or group to link it to the search pattern and, consequently, to a specific substring of the source string. A quantifier in the replacement pattern sets the number of times an element (class or group) is repeated in the output string. If no quantifier is given, the element is repeated as many times as it was in the input string. If you don't need to change the contents of a group, you can refer to it using the short form without a body: `<g#>`.
-
-Inside the body of a group `<g#|...|>` in the replacement pattern you may only use the classes and groups that belong directly to the group with the same identifier in the search pattern. Some of them may be omitted and the plain text between them may be changed, but classes defined outside that group cannot be used there. The same applies to nested groups: the body of a nested group may only use that nested group's own classes, and a nested group may only appear in the body of the group that contains it in the search pattern. Quantifiers cannot be used inside a group body.
-
-To transform strings in the replacement pattern you can use built-in functions.
+The replacement pattern uses the same syntax for defining classes and groups as the search pattern. However, you must specify a numeric identifier for each class or group to link it to the search pattern and, consequently, to a specific substring of the source string. A quantifier in the replacement pattern sets the number of times an element (class or group) is repeated in the output string. If no quantifier is given, the element is repeated as many times as it was in the input string. If you don't need to change the contents of a group, you can refer to it using the short form without a body: `<g#>`. Inside the body of a group `<g#|...|>` in the replacement pattern you may only use the classes and groups that belong directly to the group with the same identifier in the search pattern. Some of them may be omitted and the plain text between them may be changed, but classes or groups defined outside that group cannot be used there. To transform strings in the replacement pattern you can use built-in functions.
 
 
 ### Functions (replace pattern only)
