@@ -126,7 +126,8 @@ int main(void)
     printf("== groups ==\n");
     expect_status("1.2.3", "<d1><g1|.<d1>|>", "<g1>", PRX_SYNTAX_ERROR);
     expect_ok("1.2.3", "<d1><g1|.<d2>|>", "<d1><g1|-<d2>|>", "1-2-3");
-    expect_ok("1.2.3", "<d1><g1|.<d2>|>", "<d2>", "23");
+    /* a class inside a group cannot be used outside that group */
+    expect_status("1.2.3", "<d1><g1|.<d2>|>", "<d2>", PRX_SYNTAX_ERROR);
     /* every reference has its own counter of used values */
     expect_ok("1.2.3", "<d1><g1|.<d2>|>", "<g1>{1}<g1>{1}", ".2.2");
     expect_ok("1.2.3", "<d1><g1|.<d2>|>", "<g1>{1}<g1>{2}<g1>", ".2.2.3.2.3");
@@ -139,7 +140,13 @@ int main(void)
     expect_ok("ab12cd34", "<g1|<w1><n1>|>{2}", "<g1|<n1><w1>|>", "12ab34cd");
     expect_ok("a1b22c333", "<g1|<l1><g2|<d1>|>|>",
               "<g1|<l1>:<g2>|>", "a:1b:22c:333");
-    expect_ok("a1b22", "<g1|<l1><g2|<d1>|>|>", "<g2>{1,}", "122");
+    expect_status("a1b22", "<g1|<l1><g2|<d1>|>|>", "<g2>{1,}",
+                  PRX_SYNTAX_ERROR);
+    expect_status("a1b22", "<g1|<l1><g2|<d1>|>|>", "<d1>", PRX_SYNTAX_ERROR);
+    expect_status("a1b22", "<g1|<l1><g2|<d1>|>|>", "@uc<l1>",
+                  PRX_SYNTAX_ERROR);
+    expect_status("ab", "<|<l1>|>", "<l1>", PRX_SYNTAX_ERROR);
+    expect_ok("a1b22", "<g1|<l1><g2|<d1>|>|>", "<g1|<g2|<d1>|>|>", "122");
     expect_ok("x-y-z", "<|<l1>-|>{2}<l2>", "<l2>", "z");
     expect_status("1.2.3", "<d1><g1|.<d2>|>", "<g1>{3}", PRX_NO_MATCH);
     expect_ok("ab", "<g1|<l1>{2}|>{1}", "<g1| <l1>|>", " ab");

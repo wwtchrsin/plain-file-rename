@@ -801,6 +801,22 @@ static void resolve_node(resolver *r, node *nd, const node *ctx)
              ref);
         return;
     }
+    /* an element that lives inside a search group can only be used in the
+     * body of that group: not at the top level and not in an enclosing or
+     * any other group */
+    if (!ctx && t->parent) {
+        char msg[80];
+        if (t->parent->id >= 0)
+            format_ref(owner, t->parent);
+        else
+            strcpy(owner, "|...|");
+        snprintf(msg, sizeof(msg), "%s> belongs to group <%s", ref, owner);
+        fail(p, (size_t)nd->pos,
+             "<%s> in the search pattern and can only be used inside "
+             "that group",
+             msg);
+        return;
+    }
     if (ctx && t->parent != ctx) {
         char msg[80];
         format_ref(owner, ctx);
