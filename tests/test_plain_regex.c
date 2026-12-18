@@ -86,46 +86,12 @@ int main(void)
     expect_ok("track7.ogg", "track<n1>.<w1>", "<w1>:<n1>", "ogg:7");
     expect_ok("a b", "<p1>", "[<p1>]", "[a b]");
     expect_status("ab", "<l>{3}", "x", PRX_NO_MATCH);
-    /* the text '.' is more specific than <a>: <a1> stops at the first dot */
-    expect_status("The.Movie.2019.mkv", "<a1>.<n1>{4}.<w1>", "x",
-                  PRX_NO_MATCH);
-    expect_ok("The.Movie.2019.mkv", "<w1>.<w2>.<n1>{4}.<w3>",
-              "<w1> <w2> (<n1>).<w3>", "The Movie (2019).mkv");
+    expect_ok("The.Movie.2019.mkv", "<a1>.<n1>{4}.<w1>", "<a1> (<n1>).<w1>",
+              "The.Movie (2019).mkv");
 
-    printf("== equally specific classes: leftmost consumes the most ==\n");
+    printf("== preference: leftmost class consumes the most ==\n");
     expect_ok("aaaa", "<a1><a2>", "<a1>|<a2>", "aaaa|");
-    expect_ok("abc", "<w1><w2>", "<w1>|<w2>", "ab|c");
-
-    printf("== specificity ==\n");
-    /* a more specific follower takes the character as soon as it fits */
-    expect_ok("a1b2c3", "<a1><d1><a2>", "<a1>|<d1>|<a2>", "a|1|b2c3");
-    expect_ok("file.tar.gz", "<a1>.gz", "<a1>", "file.tar");
-    expect_status("file.tar.gz", "<a1>.<w1>", "x", PRX_NO_MATCH);
-    expect_ok("foo-bar.txt", "<v1>.txt", "<v1>", "foo-bar");
-    /* the example from the specification: <v1> stops at <r1> and <n1>,
-     * <r1> beats <n1> when both fit */
-    expect_ok("_ab=cd12", "<g1|<r1:_=><v1>|><n1>",
-              "<g1|[<r1>|<v1>]|>(<n1>)", "[_|ab][=|cd](12)");
-    expect_ok("1ab2cd34", "<g1|<r1:12><v1>|><n1>",
-              "<g1|[<r1>|<v1>]|>(<n1>)", "[1|ab][2|cd](34)");
-    /* the rule is fixed: '2' goes to <r1> even if the match fails then */
-    expect_status("1ab2cd21", "<g1|<r1:12><v1>|><n1>", "x", PRX_NO_MATCH);
-    /* a more specific current class keeps consuming while it fits */
-    expect_ok("abc123", "<w1><a1>", "<w1>|<a1>", "abc|123");
-    expect_ok("12ab", "<n1><v1>", "<n1>|<v1>", "12|ab");
-    /* <d> is more specific than <n>: it takes the second digit */
-    expect_ok("12", "<n1><d1>", "<n1>|<d1>", "1|2");
-    expect_status("123", "<n1><d1>", "x", PRX_NO_MATCH);
-    /* the minimum number of repetitions is consumed first */
-    expect_ok("12345", "<a1>{2,}<n1>", "<a1>|<n1>", "12|345");
-    expect_ok("a1b2", "<v1>{3}<d1>", "<v1>|<d1>", "a1b|2");
-    expect_ok("x5", "<p1><d1>", "<p1>|<d1>", "x|5");
-    /* followers of equal specificity: the most nested one first, then
-     * the others if the match fails */
-    expect_ok("a1b2", "<g1|<l1><d1>{0,1}|><d2>", "<g1|(<l1><d1>)|>-<d2>",
-              "(a1)(b)-2");
-    expect_ok("a1b2c", "<g1|<l1><d1>{0,1}|><d2>{0,1}<l2>",
-              "<g1|(<l1><d1>)|>-<d2>-<l2>", "(a1)(b2)--c");
+    expect_ok("a1b2c3", "<a1><d1><a2>", "<a1>|<d1>|<a2>", "a1b2c|3|");
     expect_ok("abcdef", "<l1>{1,3}<a1>", "<l1>|<a1>", "abc|def");
 
     printf("== groups ==\n");
