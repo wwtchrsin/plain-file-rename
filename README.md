@@ -70,7 +70,23 @@ The whole input string must match the search pattern.
 
 Quantifiers (constructs setting the number of repetitions) follow a class or group directly, you can specify an exact number or a range: `{n}`, `{min,max}`. If the `max` value is omitted (`{min,}`) that means there's no upper limit on repetitions.
 
-Quantifiers are neither strictly lazy nor greedy. Instead, the matcher looks for a way of consuming characters that allows the search pattern to match. If the pattern can match in more than one way, the match in which the leftmost distinctive quantifier consumes the most characters is chosen.
+#### How characters are consumed
+
+Every element has a specificity level:
+
+| Specificity | Elements |
+|---|---|
+| 4 | plain text, `<s>` |
+| 3 | `<l>`, `<d>`, `<r>` |
+| 2 | `<w>`, `<n>` |
+| 1 | `<v>`, `<p>` |
+| 0 | `<a>` |
+
+The matcher goes through the input and decides which element consumes the next character. The candidates are the element that is currently consuming and every element that can follow it, including elements after optional elements, the first element of the next repetition of a group, and the element after a group. Plain text and `<s>` are candidates only if their whole text appears at the current position.
+
+* An element first consumes its minimum number of repetitions (explicit, or the default for the class), whatever follows it.
+* After that, of the candidates that fit the next character only the most specific ones are kept. If a following element is more specific than the current one, it takes over as soon as a fitting character appears. If the current element is more specific than every fitting follower, it keeps consuming until a character that does not fit it appears. A less specific candidate is never tried, even if the pattern does not match then. For example, in `<g|<r:_=><v>|><n>` the class `<v>` stops as soon as `_`, `=` or a digit appears, and with `<r:12>` a `1` or `2` goes to `<r>` rather than `<n>`.
+* Only if several equally specific candidates fit the character does the matcher explore all of them, in this order: the current element continues; then the followers nested in the most groups; then the remaining followers from left to right. The first way that matches the whole input is chosen, so among equally specific elements the leftmost one consumes the most characters.
 
 ### Replace pattern
 
