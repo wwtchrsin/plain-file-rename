@@ -132,6 +132,9 @@ struct node {
     node *parent;        /* enclosing group, NULL at top level               */
     int slot;            /* index of this class/group inside its scope       */
     int nslots;          /* group: number of direct class/group children     */
+    int spec;            /* specificity 0..4 (classes and plain text)        */
+    int nest;            /* number of enclosing groups                       */
+    int order;           /* position in the search pattern (pre-order)       */
 
     /* replace pattern bookkeeping */
     const node *target;  /* the search node a reference resolves to          */

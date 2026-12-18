@@ -89,10 +89,39 @@ int main(void)
     expect_ok("The.Movie.2019.mkv", "<a1>.<n1>{4}.<w1>", "<a1> (<n1>).<w1>",
               "The.Movie (2019).mkv");
 
-    printf("== preference: leftmost class consumes the most ==\n");
+    printf("== stage 1: the more specific consumer wins a character ==\n");
+    /* <d> (3) beats <a> (0) for the first digit */
+    expect_ok("a1b2c3", "<a1><d1><a2>", "<a1>|<d1>|<a2>", "a|1|b2c3");
+    /* plain text (4) beats <a> (0) */
+    expect_ok("a-b-c", "<a1>-<a2>", "<a1>|<a2>", "a|b-c");
+    expect_ok("my.file.txt", "<a1>.<a2>", "<a1>|<a2>", "my|file.txt");
+    /* <n> (2) keeps the digits from <a> (0) */
+    expect_ok("ab12cd", "<a1><n1><a2>", "<a1>|<n1>|<a2>", "ab|12|cd");
+    /* <v> (1) beats <a> (0), so <a> stays empty */
+    expect_ok("12ab", "<a1><v1>", "<a1>|<v1>", "|12ab");
+    /* <w> (2) beats <a> (0) while there are letters */
+    expect_ok("abc123", "<w1><a1>", "<w1>|<a1>", "abc|123");
+    /* <r> (3) beats <v> (1), <n> (2) beats <v> (1) */
+    expect_ok("_ab=cd12", "<g1|<r1:_=><v1>|><n1>",
+              "<g1|[<r1>|<v1>]|>(<n1>)", "[_|ab][=|cd](12)");
+    /* specificity only chooses between matches: the pattern still has to
+     * match, so a less specific class consumes what it must */
+    expect_ok("The.Movie.2019.mkv", "<a1>.<n1>{4}.<w1>", "<a1>|<n1>|<w1>",
+              "The.Movie|2019|mkv");
+    expect_ok("file.tar.gz", "<a1>.<w1>", "<a1>|<w1>", "file.tar|gz");
+    expect_ok("x5", "<p1><d1>", "<p1>|<d1>", "x|5");
+
+    printf("== stage 2: the more deeply nested consumer wins ==\n");
+    expect_ok("12", "<g1|<d1>|>{0,}<d2>{0,}", "<g1|(<d1>)|>-<d2>", "(1)(2)-");
+    expect_ok("12", "<d2>{0,}<g1|<d1>|>{0,}", "<d2>-<g1|(<d1>)|>", "-(1)(2)");
+    expect_ok("a1b2", "<g1|<l1><d1>{0,1}|><d2>", "<g1|(<l1><d1>)|>-<d2>",
+              "(a1)(b)-2");
+
+    printf("== stage 3: the consumer further left wins ==\n");
     expect_ok("aaaa", "<a1><a2>", "<a1>|<a2>", "aaaa|");
-    expect_ok("a1b2c3", "<a1><d1><a2>", "<a1>|<d1>|<a2>", "a1b2c|3|");
+    expect_ok("abc", "<w1><w2>", "<w1>|<w2>", "ab|c");
     expect_ok("abcdef", "<l1>{1,3}<a1>", "<l1>|<a1>", "abc|def");
+    expect_ok("2024", "<d1>{2,3}<d2>{1,}", "<d1>|<d2>", "202|4");
 
     printf("== groups ==\n");
     expect_status("1.2.3", "<d1><g1|.<d1>|>", "<g1>", PRX_SYNTAX_ERROR);

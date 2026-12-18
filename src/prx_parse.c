@@ -676,17 +676,45 @@ static void parse_seq(parser *p, nodelist *out, int term)
 /* Search tree annotation                                                   */
 /* ------------------------------------------------------------------------ */
 
-static int annotate_search(nodelist *l, node *parent)
+/* Specificity of an element: when several elements could consume the same
+ * character, the more specific one is preferred. */
+static int specificity(const node *nd)
+{
+    if (nd->type == N_LITERAL)
+        return 4;
+    switch (nd->kind) {
+    case K_STRING:
+        return 4;
+    case K_LETTER:
+    case K_DIGIT:
+    case K_RANGE:
+        return 3;
+    case K_WORD:
+    case K_NUMBER:
+        return 2;
+    case K_NONSPACE:
+    case K_PRINTABLE:
+        return 1;
+    default: /* K_ANY */
+        return 0;
+    }
+}
+
+static int annotate_search(nodelist *l, node *parent, int nest, int *order)
 {
     size_t i;
     int slots = 0;
     for (i = 0; i < l->n; i++) {
         node *nd = l->items[i];
         nd->parent = parent;
+        nd->nest = nest;
+        nd->order = (*order)++;
+        if (nd->type == N_LITERAL || nd->type == N_CLASS)
+            nd->spec = specificity(nd);
         if (nd->type == N_CLASS || nd->type == N_GROUP)
             nd->slot = slots++;
         if (nd->type == N_GROUP)
-            nd->nslots = annotate_search(&nd->children, nd);
+            nd->nslots = annotate_search(&nd->children, nd, nest + 1, order);
     }
     return slots;
 }
@@ -842,7 +870,10 @@ prx_status prx_parse_program(prx_program *prog, const char *search,
         st = err ? err->status : PRX_SYNTAX_ERROR;
         goto done;
     }
-    prog->root_slots = annotate_search(&prog->search, NULL);
+    {
+        int order = 0;
+        prog->root_slots = annotate_search(&prog->search, NULL, 0, &order);
+    }
 
     /* replace pattern */
     memset(&pr, 0, sizeof(pr));

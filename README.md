@@ -70,7 +70,32 @@ The whole input string must match the search pattern.
 
 Quantifiers (constructs setting the number of repetitions) follow a class or group directly, you can specify an exact number or a range: `{n}`, `{min,max}`. If the `max` value is omitted (`{min,}`) that means there's no upper limit on repetitions.
 
-Quantifiers are neither strictly lazy nor greedy. Instead, the matcher looks for a way of consuming characters that allows the search pattern to match. If the pattern can match in more than one way, the match in which the leftmost distinctive quantifier consumes the most characters is chosen.
+Quantifiers are neither strictly lazy nor greedy. Instead, the matcher looks for a way of consuming characters that allows the search pattern to match. If the pattern can match in more than one way, the choice is made by the specificity of the elements that consume the characters:
+
+| Specificity | Elements |
+|---|---|
+| 4 | plain text, `<s>` |
+| 3 | `<l>`, `<d>`, `<r>` |
+| 2 | `<w>`, `<n>` |
+| 1 | `<v>`, `<p>` |
+| 0 | `<a>` |
+
+In every possible match each character of the input is consumed by some element. The matches are compared in three stages; each stage goes through the characters from left to right and is decided by the first character whose consumers differ:
+
+1. the more specific consumer wins;
+2. if the consumers of all characters are equally specific, the consumer nested in more groups wins;
+3. if they are also equally nested, the consumer that stands further left in the pattern wins (so the leftmost of equal elements consumes the most characters).
+
+Specificity only chooses between matches, it never prevents the pattern from matching. Examples:
+
+| Input | Search pattern | Result |
+|---|---|---|
+| `a1b2c3` | `<a1><d1><a2>` | `<d1>` = `1`: the digit beats `<a>` |
+| `a-b-c` | `<a1>-<a2>` | `<a1>` = `a`: plain text beats `<a>` |
+| `ab12cd` | `<a1><n1><a2>` | `<n1>` = `12` |
+| `_ab=cd12` | `<g1\|<r1:_=><v1>\|><n1>` | `<v1>` = `ab`, `cd`; `<n1>` = `12` |
+| `file.tar.gz` | `<a1>.<w1>` | `<a1>` = `file.tar`: the only way to match |
+| `aaaa` | `<a1><a2>` | `<a1>` = `aaaa`: equal elements, the left one wins |
 
 ### Replace pattern
 
