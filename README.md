@@ -31,7 +31,7 @@ Make sure you have a C compiler installed on your system.
 ## Using the `prx` utility
 
 ```sh
-echo ab.mp3 | prx -i "<l1><l2>.mp3" -o "<l2><l1>.mp3"    # -> ba.mp3
+echo ab.mp3| prx -i "<l1><l2>.mp3" -o "<l2><l1>.mp3"    # -> ba.mp3
 ```
 
 | Exit status | Details |
@@ -82,11 +82,13 @@ Quantifiers are neither strictly lazy nor greedy. Instead, the matcher looks for
 | 1 | `<v>`, `<p>` |
 | 0 | `<a>` |
 
-In every possible match each character of the input is consumed by some element. The matches are compared in three stages; each stage goes through the characters from left to right and is decided by the first character whose consumers differ:
+The matcher tries to resolve ambiguity in three stages:
 
-1. the more specific consumer wins;
-2. if the consumers of all characters are equally specific, the consumer nested in more groups wins;
-3. if they are also equally nested, the consumer that stands further left in the pattern wins (so the leftmost of equal elements consumes the most characters).
+* Stage 1: If several elements are allowed to consume the current character, the one with the higher specificity is chosen. The matcher tries to make this rule hold for as many elements as possible, starting from the left. If the rule has been applied to all elements in stage 1 and the ambiguity is still unresolved, the matcher moves on to stage 2 with the remaining candidate matches.
+
+* Stage 2: If several elements are allowed to consume the current character, the one with the higher specificity is chosen. If several elements have the same specificity, the one with the greatest nesting level (located inside the largest number of groups) is chosen. Again, the matcher tries to make this rule hold for as many elements as possible, starting from the left. If the rule has been applied to all elements in stage 2 and the ambiguity is still unresolved, the matcher moves on to stage 3 with the remaining candidate matches.
+
+* Stage 3: If several elements are allowed to consume the current character, the one with the higher specificity is chosen. If several elements have the same specificity, the one with the greatest nesting level is chosen. If several elements also have the same nesting level, the leftmost one is chosen. The matcher tries to make this rule hold for as many elements as possible, starting from the left.
 
 Specificity only chooses between matches, it never prevents the pattern from matching. Examples:
 
@@ -101,7 +103,7 @@ Specificity only chooses between matches, it never prevents the pattern from mat
 
 ### Replace pattern
 
-The replacement pattern uses the same syntax for defining classes and groups as the search pattern. However, you must specify a numeric identifier for each class or group to link it to the search pattern and, consequently, to a specific substring of the source string. A quantifier in the replacement pattern sets the number of times an element (class or group) is repeated in the output string. If no quantifier is given, the element is repeated as many times as it was in the input string. If you don't need to change the contents of a group, you can refer to it using the short form without a body: `<g#>`. Inside the body of a group `<g#|...|>` in the replacement pattern you may only use the classes and groups that belong directly to the group with the same identifier in the search pattern. Some of them may be omitted and the plain text between them may be changed, but classes or groups defined outside that group cannot be used there. Conversely, a class or group that is defined inside a group in the search pattern can only be used inside the body of that same group: not at the top level of the replacement pattern and not in the body of an enclosing group. For example, with the search pattern `<d1><g1|.<d2>|>` the replacement pattern may contain `<g1|-<d2>|>`, but not `<d2>` on its own. To transform strings in the replacement pattern you can use built-in functions.
+The replacement pattern uses the same syntax for defining classes and groups as the search pattern. However, you must specify a numeric identifier for each class or group to link it to the search pattern and, consequently, to a specific substring of the source string. A quantifier in the replacement pattern sets the number of times an element (class or group) is repeated in the output string. If no quantifier is given, the element is repeated as many times as it was in the input string. If you don't need to change the contents of a group, you can refer to it using the short form without a body: `<g#>`. Inside the body of a group `<g#|...|>` in the replacement pattern you may only use the classes and groups that belong directly to the group with the same identifier in the search pattern. Some of them may be omitted and the plain text between them may be changed, but classes or groups defined outside that group cannot be used there. Conversely, a class or group that is defined inside a group in the search pattern can only be used inside the body of that same group: not at the top level of the replacement pattern and not in the body of an enclosing group.
 
 
 ### Functions (replace pattern only)
@@ -133,8 +135,8 @@ The first argument has a compact form, for example:
 | | Value |
 | --- | --- |
 | Input | `Shadowsocks-4.4.1.0(1).zip` |
-| Search | `Shadowsocks-<d1><g1\|.<d>\|>(<n>).zip` |
-| Replace | `Shadowsocks-<d1><g1>{1}.zip` |
+| Search | `<w1>-<d1><g1\|.<d>\|><g\|(<n>)\|>{0,1}.zip` |
+| Replace | `<w1>-<d1><g1>{1}.zip` |
 | Output | `Shadowsocks-4.4.zip` |
 
 
