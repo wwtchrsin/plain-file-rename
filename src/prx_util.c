@@ -259,6 +259,15 @@ int prx_is_space(cp_t c)
     return c == ' ' || c == '\t';
 }
 
+int prx_is_whitespace(cp_t c)
+{
+    if (c == ' ' || (c >= 0x09 && c <= 0x0D))
+        return 1;
+    return c == 0x85 || c == 0xA0 || c == 0x1680 ||
+           (c >= 0x2000 && c <= 0x200A) || c == 0x2028 || c == 0x2029 ||
+           c == 0x202F || c == 0x205F || c == 0x3000;
+}
+
 /* Case mapping for ASCII, Latin-1, Latin Extended-A, Greek and Cyrillic. */
 cp_t prx_to_upper(cp_t c)
 {

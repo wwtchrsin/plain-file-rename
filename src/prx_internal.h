@@ -71,6 +71,7 @@ int prx_is_letter(cp_t c);
 int prx_is_digit(cp_t c);
 int prx_is_printable(cp_t c);
 int prx_is_space(cp_t c);
+int prx_is_whitespace(cp_t c); /* any Unicode white space */
 cp_t prx_to_upper(cp_t c);
 cp_t prx_to_lower(cp_t c);
 
@@ -80,7 +81,7 @@ cp_t prx_to_lower(cp_t c);
 
 typedef enum node_type {
     N_LITERAL, /* plain text                                   */
-    N_CLASS,   /* <l#> <w#> <n#> <d#> <a#> <p#> <r#:..> <s#:..> */
+    N_CLASS,   /* <l#> <w#> <n#> <d#> <a#> <p#> <v#> <r#:..> <s#:..> */
     N_GROUP,   /* <|..|> <g#|..|> and, in a replace pattern, <g#> */
     N_FUNC     /* @name<arg, ...> (replace pattern only)        */
 } node_type;
@@ -94,6 +95,7 @@ typedef enum class_kind {
     K_PRINTABLE, /* p */
     K_RANGE,     /* r */
     K_STRING,    /* s */
+    K_NONSPACE,  /* v: any character except white space */
     K_GROUP,     /* g: groups have their own identifier namespace */
     K_COUNT
 } class_kind;

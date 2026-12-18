@@ -349,6 +349,7 @@ static void print_help(void)
         "Pattern syntax:\n"
         "Classes:   <l#> letter, <w#> letters, <d#> digit, <n#> number,\n"
         "           <a#> any characters, <p#> printable characters,\n"
+        "           <v#> non-whitespace characters,\n"
         "           <r#:abc> one of the characters, <s#:abc> the string.\n"
         "           # here is an identifier\n"
         "Repeats:   {n}, {min,max}, {min,}   Groups: <|...|>, <g#|...|>\n"

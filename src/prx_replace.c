@@ -66,7 +66,7 @@ static void items_push(itemvec *v, int start, int end, const rep *r)
 
 static void ref_name(char *buf, const node *nd)
 {
-    static const char letters[] = "lwndaprsg";
+    static const char letters[] = "lwndaprsvg";
     char *q = buf;
     *q++ = letters[nd->kind];
     if (nd->id >= 0) {

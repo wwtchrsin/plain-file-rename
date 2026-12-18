@@ -27,7 +27,7 @@ typedef struct parser {
     int nrefs;            /* replace pattern: number of references        */
 } parser;
 
-static const char class_letters[] = "lwndaprsg";
+static const char class_letters[] = "lwndaprsvg"; /* class_kind order */
 
 /* ------------------------------------------------------------------------ */
 /* Helpers                                                                  */
@@ -195,18 +195,19 @@ static char letter_from_kind(int kind)
 static void set_default_quant(node *nd)
 {
     if (nd->type == N_GROUP) {
-        nd->qmin = 0;
+        nd->qmin = 1; /* {1,} */
         nd->qmax = PRX_INF;
         return;
     }
     switch (nd->kind) {
-    case K_WORD:
-    case K_NUMBER:
-        nd->qmin = 1; /* <w> = <l>{1,}, <n> = <d>{1,} */
+    case K_WORD:      /* <w> = <l>{1,} */
+    case K_NUMBER:    /* <n> = <d>{1,} */
+    case K_PRINTABLE:
+    case K_NONSPACE:
+        nd->qmin = 1;
         nd->qmax = PRX_INF;
         break;
     case K_ANY:
-    case K_PRINTABLE:
         nd->qmin = 0;
         nd->qmax = PRX_INF;
         break;
@@ -355,7 +356,7 @@ static node *parse_angle(parser *p)
     kind = kind_from_letter(c);
     if (kind < 0) {
         fail(p, start,
-             "unknown class after '<' (expected l, w, n, d, a, p, r, s, g or "
+             "unknown class after '<' (expected l, w, n, d, a, p, v, r, s, g or "
              "'|'; use \\< for a literal '<')%s",
              NULL);
         return NULL;

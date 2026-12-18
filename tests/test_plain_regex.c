@@ -127,6 +127,31 @@ int main(void)
     expect_ok("x", "<w1>{0,}", "[<w1>]", "[x]");
     expect_ok("", "<w1>{0,}<n1>{0,}", "[<w1><n1>]", "[]");
 
+    printf("== <p>, <v> and groups need at least one repetition ==\n");
+    expect_status("ab", "ab<p1>", "x", PRX_NO_MATCH);
+    expect_ok("ab", "ab<p1>{0,}", "[<p1>]", "[]");
+    expect_ok("ab", "ab<a1>", "[<a1>]", "[]"); /* <a> keeps {0,} */
+    expect_status("ab", "ab<g1|<l1>|>", "x", PRX_NO_MATCH);
+    expect_ok("ab", "ab<g1|<l1>|>{0,}", "[<g1>]", "[]");
+    expect_ok("abc", "<g1|<l1>|>", "<g1|<l1>.|>", "a.b.c.");
+    expect_status("ab", "ab<|x|>", "x", PRX_NO_MATCH);
+
+    printf("== <v>: non-whitespace characters ==\n");
+    expect_ok("my song.mp3", "<v1> <v2>.mp3", "<v2>_<v1>.mp3",
+              "song_my.mp3");
+    expect_ok("a-1_b.c d", "<v1> <v2>", "[<v1>][<v2>]", "[a-1_b.c][d]");
+    expect_status("a b", "<v1>", "<v1>", PRX_NO_MATCH);
+    expect_status("a\tb", "<v1>", "<v1>", PRX_NO_MATCH);
+    expect_status("a\xc2\xa0" "b", "<v1>", "<v1>", PRX_NO_MATCH); /* NBSP */
+    expect_status(" x", "<v1>x", "<v1>", PRX_NO_MATCH);
+    expect_ok("x", "<v1>{0,}x", "[<v1>]", "[]");
+    expect_ok("abcd", "<v1>{2}<v2>", "<v2><v1>", "cdab");
+    expect_ok("\xd1\x84\xd0\xb0\xd0\xb9\xd0\xbb 1", "<v1> <n1>",
+              "<n1>-<v1>", "1-\xd1\x84\xd0\xb0\xd0\xb9\xd0\xbb");
+    expect_status("x", "<v1>", "<v2>", PRX_SYNTAX_ERROR);
+    expect_status("x", "<v1><v1>", "<v1>", PRX_SYNTAX_ERROR);
+    expect_ok("ab cd", "<v1> <w1>", "@uc<v1>-<w1>", "AB-cd");
+
     printf("== functions ==\n");
     expect_ok("hello", "<w1>", "@uc<w1>", "HELLO");
     expect_ok("HeLLo", "<w1>", "@lc<<w1>>", "hello");

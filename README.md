@@ -59,11 +59,12 @@ The whole input string must match the search pattern.
 | `<d#>` | one digit | `{1}` |
 | `<n#>` | number, one or more digits (`<n>{n}` = `<d>{n}`) | `{1,}` |
 | `<a#>` | any characters | `{0,}` |
-| `<p#>` | printable characters | `{0,}` |
+| `<p#>` | printable characters | `{1,}` |
+| `<v#>` | non-whitespace characters | `{1,}` |
 | `<r#:SEQ>` | matches any single character from SEQ | `{1}` |
 | `<s#:STR>` | the string STR, quantifiers count copies of STR | `{1}` |
-| `<g#\|...\|>` | groups elements so that you can apply quantifier to the whole group, groups can be nested | `{0,}` |
-| `<\|...\|>` | group, short form, allowed only in the search pattern | `{0,}` |
+| `<g#\|...\|>` | groups elements so that you can apply quantifier to the whole group, groups can be nested | `{1,}` |
+| `<\|...\|>` | group, short form, allowed only in the search pattern | `{1,}` |
 
 `#` is an optional identifier `0..32767`. Each character class or group has its own  namespace, so `<l1>` and `<w1>` can coexist, but `<l1>` cannot appear twice in the search pattern. You can also use plain text in pattens, but you cannot apply a quantifier to it. If the text contains special characters (`<`, `>`, `{`, `}`, `@`, `\`, `,`) you must escape them with a backslash (`\`) 
 
