@@ -27,7 +27,7 @@ typedef struct parser {
     int nrefs;            /* replace pattern: number of references        */
 } parser;
 
-static const char class_letters[] = "lwndaprsvg"; /* class_kind order */
+static const char class_letters[] = "lwndaprsvcg"; /* class_kind order */
 
 /* ------------------------------------------------------------------------ */
 /* Helpers                                                                  */
@@ -356,7 +356,7 @@ static node *parse_angle(parser *p)
     kind = kind_from_letter(c);
     if (kind < 0) {
         fail(p, start,
-             "unknown class after '<' (expected l, w, n, d, a, p, v, r, s, g or "
+             "unknown class after '<' (expected l, w, n, d, a, p, v, c, r, s, g or "
              "'|'; use \\< for a literal '<')%s",
              NULL);
         return NULL;
@@ -688,6 +688,7 @@ static int specificity(const node *nd)
     case K_LETTER:
     case K_DIGIT:
     case K_RANGE:
+    case K_CHAR:
         return 3;
     case K_WORD:
     case K_NUMBER:

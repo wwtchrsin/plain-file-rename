@@ -188,6 +188,26 @@ int main(void)
     expect_status("x", "<v1><v1>", "<v1>", PRX_SYNTAX_ERROR);
     expect_ok("ab cd", "<v1> <w1>", "@uc<v1>-<w1>", "AB-cd");
 
+    printf("== <c>: one non-whitespace character ==\n");
+    expect_ok("a", "<c1>", "[<c1>]", "[a]");
+    expect_ok("-", "<c1>", "[<c1>]", "[-]");
+    expect_status("ab", "<c1>", "<c1>", PRX_NO_MATCH);
+    expect_status(" ", "<c1>", "<c1>", PRX_NO_MATCH);
+    expect_status("\t", "<c1>", "<c1>", PRX_NO_MATCH);
+    expect_ok("x-y_1", "<c1><c2><c3><c4><c5>", "<c5><c4><c3><c2><c1>",
+              "1_y-x");
+    expect_ok("abc", "<c1>{3}", "<c1>{2}", "ab");
+    expect_ok("\xd1\x84!", "<c1><c2>", "<c2><c1>", "!\xd1\x84");
+    expect_ok("ab", "<c><c1>", "<c1>", "b");
+    expect_status("x", "<c1><c1>", "<c1>", PRX_SYNTAX_ERROR);
+    expect_status("x", "<c1>", "<c2>", PRX_SYNTAX_ERROR);
+    expect_ok("ab", "<c1><g1|<c2>|>", "<c1><g1|(<c2>)|>", "a(b)");
+    /* specificity 3: <c> beats <v> (1) and <a> (0), ties with <l> */
+    expect_ok("abcd", "<v1><c1><v2>", "<v1>|<c1>|<v2>", "a|b|cd");
+    expect_ok("abcd", "<a1><c1><a2>", "<a1>|<c1>|<a2>", "|a|bcd");
+    expect_ok("ab", "<c1>{0,1}<l1>{0,}", "<c1>|<l1>", "a|b");
+    expect_ok("ab", "<w1><c1>{0,1}", "<w1>|<c1>", "a|b");
+
     printf("== functions ==\n");
     expect_ok("hello", "<w1>", "@uc<w1>", "HELLO");
     expect_ok("HeLLo", "<w1>", "@lc<<w1>>", "hello");

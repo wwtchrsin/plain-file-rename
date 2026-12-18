@@ -125,6 +125,7 @@ static int char_fits(const node *nd, cp_t c)
     case K_PRINTABLE:
         return prx_is_printable(c);
     case K_NONSPACE:
+    case K_CHAR:
         return !prx_is_whitespace(c);
     case K_RANGE:
         for (i = 0; i < nd->text_len; i++)

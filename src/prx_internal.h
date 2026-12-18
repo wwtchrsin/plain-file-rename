@@ -81,7 +81,7 @@ cp_t prx_to_lower(cp_t c);
 
 typedef enum node_type {
     N_LITERAL, /* plain text                                   */
-    N_CLASS,   /* <l#> <w#> <n#> <d#> <a#> <p#> <v#> <r#:..> <s#:..> */
+    N_CLASS,   /* <l#> <w#> <n#> <d#> <a#> <p#> <v#> <c#> <r#:..> <s#:..> */
     N_GROUP,   /* <|..|> <g#|..|> and, in a replace pattern, <g#> */
     N_FUNC     /* @name<arg, ...> (replace pattern only)        */
 } node_type;
@@ -96,6 +96,7 @@ typedef enum class_kind {
     K_RANGE,     /* r */
     K_STRING,    /* s */
     K_NONSPACE,  /* v: any character except white space */
+    K_CHAR,      /* c: one character except white space */
     K_GROUP,     /* g: groups have their own identifier namespace */
     K_COUNT
 } class_kind;

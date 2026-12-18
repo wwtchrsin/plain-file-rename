@@ -61,6 +61,7 @@ The whole input string must match the search pattern.
 | `<a#>` | any characters | `{0,}` |
 | `<p#>` | printable characters | `{1,}` |
 | `<v#>` | non-whitespace characters | `{1,}` |
+| `<c#>` | one non-whitespace character | `{1}` |
 | `<r#:SEQ>` | matches any single character from SEQ | `{1}` |
 | `<s#:STR>` | the string STR, quantifiers count copies of STR | `{1}` |
 | `<g#\|...\|>` | groups elements so that you can apply quantifier to the whole group, groups can be nested | `{1,}` |
@@ -75,7 +76,7 @@ Quantifiers are neither strictly lazy nor greedy. Instead, the matcher looks for
 | Specificity | Elements |
 |---|---|
 | 4 | plain text, `<s>` |
-| 3 | `<l>`, `<d>`, `<r>` |
+| 3 | `<l>`, `<d>`, `<r>`, `<c>` |
 | 2 | `<w>`, `<n>` |
 | 1 | `<v>`, `<p>` |
 | 0 | `<a>` |
