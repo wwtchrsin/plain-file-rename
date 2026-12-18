@@ -4,7 +4,8 @@
  * The matcher explores every way the search pattern can match the whole
  * input and chooses one of them. In a match every input character is
  * consumed by an element (plain text or a class) that has a specificity
- * (plain text, <s> 4; <l>, <d>, <r> 3; <w>, <n> 2; <v>, <p> 1; <a> 0), a
+ * (plain text, <s> 5; <l>, <d>, <r> 4; <c> 3; <w>, <n> 2; <v>, <p> 1;
+ * <a> 0), a
  * nesting level (number of enclosing groups) and a position in the pattern.
  * Two matches are compared in three stages, each going through the input
  * characters from left to right and stopping at the first difference:

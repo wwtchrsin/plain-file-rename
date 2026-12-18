@@ -75,8 +75,9 @@ Quantifiers are neither strictly lazy nor greedy. Instead, the matcher looks for
 
 | Specificity | Elements |
 |---|---|
-| 4 | plain text, `<s>` |
-| 3 | `<l>`, `<d>`, `<r>`, `<c>` |
+| 5 | plain text, `<s>` |
+| 4 | `<l>`, `<d>`, `<r>` |
+| 3 | `<c>` |
 | 2 | `<w>`, `<n>` |
 | 1 | `<v>`, `<p>` |
 | 0 | `<a>` |

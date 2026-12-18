@@ -681,13 +681,14 @@ static void parse_seq(parser *p, nodelist *out, int term)
 static int specificity(const node *nd)
 {
     if (nd->type == N_LITERAL)
-        return 4;
+        return 5;
     switch (nd->kind) {
     case K_STRING:
-        return 4;
+        return 5;
     case K_LETTER:
     case K_DIGIT:
     case K_RANGE:
+        return 4;
     case K_CHAR:
         return 3;
     case K_WORD:

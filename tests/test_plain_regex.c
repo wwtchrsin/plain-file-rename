@@ -90,9 +90,9 @@ int main(void)
               "The.Movie (2019).mkv");
 
     printf("== stage 1: the more specific consumer wins a character ==\n");
-    /* <d> (3) beats <a> (0) for the first digit */
+    /* <d> (4) beats <a> (0) for the first digit */
     expect_ok("a1b2c3", "<a1><d1><a2>", "<a1>|<d1>|<a2>", "a|1|b2c3");
-    /* plain text (4) beats <a> (0) */
+    /* plain text (5) beats <a> (0) */
     expect_ok("a-b-c", "<a1>-<a2>", "<a1>|<a2>", "a|b-c");
     expect_ok("my.file.txt", "<a1>.<a2>", "<a1>|<a2>", "my|file.txt");
     /* <n> (2) keeps the digits from <a> (0) */
@@ -101,7 +101,7 @@ int main(void)
     expect_ok("12ab", "<a1><v1>", "<a1>|<v1>", "|12ab");
     /* <w> (2) beats <a> (0) while there are letters */
     expect_ok("abc123", "<w1><a1>", "<w1>|<a1>", "abc|123");
-    /* <r> (3) beats <v> (1), <n> (2) beats <v> (1) */
+    /* <r> (4) beats <v> (1), <n> (2) beats <v> (1) */
     expect_ok("_ab=cd12", "<g1|<r1:_=><v1>|><n1>",
               "<g1|[<r1>|<v1>]|>(<n1>)", "[_|ab][=|cd](12)");
     /* specificity only chooses between matches: the pattern still has to
@@ -202,10 +202,15 @@ int main(void)
     expect_status("x", "<c1><c1>", "<c1>", PRX_SYNTAX_ERROR);
     expect_status("x", "<c1>", "<c2>", PRX_SYNTAX_ERROR);
     expect_ok("ab", "<c1><g1|<c2>|>", "<c1><g1|(<c2>)|>", "a(b)");
-    /* specificity 3: <c> beats <v> (1) and <a> (0), ties with <l> */
+    /* specificity 3: <c> beats <w> (2), <v> (1) and <a> (0), loses to
+     * <l>, <d>, <r> (4) and plain text (5) */
     expect_ok("abcd", "<v1><c1><v2>", "<v1>|<c1>|<v2>", "a|b|cd");
     expect_ok("abcd", "<a1><c1><a2>", "<a1>|<c1>|<a2>", "|a|bcd");
-    expect_ok("ab", "<c1>{0,1}<l1>{0,}", "<c1>|<l1>", "a|b");
+    expect_ok("ab", "<c1>{0,1}<l1>{0,}", "<c1>|<l1>", "|ab");
+    expect_ok("a1", "<c1>{0,1}<d1>{0,1}<a1>", "<c1>|<d1>|<a1>", "a|1|");
+    expect_ok("12", "<c1>{0,1}<d1>{0,}", "<c1>|<d1>", "|12");
+    expect_ok("x-", "<c1>{0,}<r1:->{0,1}", "<c1>|<r1>", "x|-");
+    expect_ok("ab-", "<c1>{0,}-<a1>", "<c1>|<a1>", "ab|");
     expect_ok("ab", "<w1><c1>{0,1}", "<w1>|<c1>", "a|b");
 
     printf("== functions ==\n");
