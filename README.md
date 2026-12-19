@@ -42,11 +42,11 @@ echo ab.mp3| prx -i "<l1><l2>.mp3" -o "<l2><l1>.mp3"    # -> ba.mp3
 
 
 ## Using the `plain-rename` utility
-The utility will prompt you for the folder containing the files to rename, a search pattern, and a replacement pattern. You will be asked to confirm the changes before they are applied. Only regular files are considered and the pattern is matched against the whole base name. Renames that would overwrite an existing file, or that map several files to the same name, are listed as skipped. Renaming happens in two phases (through temporary names), so swaps such as `a -> b, b -> a` work.
+The utility will prompt you for the folder containing the files to rename, a search pattern, and a replace pattern. You will be asked to confirm the changes before they are applied. Only regular files are considered and the pattern is matched against the whole base name. Renames that would overwrite an existing file, or that map several files to the same name, are listed as skipped. Renaming happens in two phases (through temporary names), so swaps such as `a -> b, b -> a` work.
 
 ## The plain-regex language
 
-There are two types of patterns: a search pattern, which is matched against the input string (the file name), and a replacement pattern, which describes the form of the output string (the new file name). Numeric identifiers are used to link the search pattern to the replacement pattern.
+There are two types of patterns: a search pattern, which is matched against the input string (the file name), and a replace pattern, which describes the form of the output string (the new file name). Numeric identifiers are used to link the search pattern to the replace pattern.
 
 ### Search pattern
 
@@ -103,7 +103,7 @@ Specificity only chooses between matches, it never prevents the pattern from mat
 
 ### Replace pattern
 
-The replacement pattern uses the same syntax for defining classes and groups as the search pattern. However, you must specify a numeric identifier for each class or group to link it to the search pattern and, consequently, to a specific substring of the source string. A quantifier in the replacement pattern sets the number of times an element (class or group) is repeated in the output string. If no quantifier is given, the element is repeated as many times as it was in the input string. If you don't need to change the contents of a group, you can refer to it using the short form without a body: `<g#>`. Inside the body of a group `<g#|...|>` in the replacement pattern you may only use the classes and groups that belong directly to the group with the same identifier in the search pattern. Some of them may be omitted and the plain text between them may be changed, but classes or groups defined outside that group cannot be used there. Conversely, a class or group that is defined inside a group in the search pattern can only be used inside the body of that same group: not at the top level of the replacement pattern and not in the body of an enclosing group.
+The replace pattern uses the same syntax for defining classes and groups as the search pattern. However, you must specify a numeric identifier for each class or group to link it to the search pattern and, consequently, to a specific substring of the source string. A quantifier in the replace pattern sets the number of times an element (class or group) is repeated in the output string. If no quantifier is given, the element is repeated as many times as it was in the input string. If you don't need to change the contents of a group, you can refer to it using the short form without a body: `<g#>`. Inside the body of a group `<g#|...|>` in the replace pattern you may only use the classes and groups that belong directly to the group with the same identifier in the search pattern. Some of them may be omitted and the plain text between them may be changed, but classes or groups defined outside that group cannot be used there. Conversely, a class or group that is defined inside a group in the search pattern can only be used inside the body of that same group: not at the top level of the replace pattern and not in the body of an enclosing group. To transform strings in the replace pattern you can use built-in functions.
 
 
 ### Functions (replace pattern only)
